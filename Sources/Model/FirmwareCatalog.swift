@@ -19,7 +19,7 @@ enum FirmwareProfile: String, CaseIterable, Identifiable {
     var isMzMix: Bool { self == .mzmix2024 || self == .untested }
     var hasVoltageOptions: Bool { isMzMix }
     /// 2.7.9 起：TFT v342 属于 F2z 110；F2z 110 Max 没有 TFT，也没有救砖包。
-    var hasTFT: Bool { isMzMix || self == .f2z110 || self == .mz3_30 || self == .fz330 || self == .mzmax2025 }
+    var hasTFT: Bool { isMzMix || self == .f2z110 || self == .mz3_30 || self == .fz330 || self == .mzmax2025 || self == .mzmix25 }
     var hasRescue: Bool { self == .f2z110 }
 
     var subtitle: String {
@@ -251,6 +251,22 @@ enum FirmwareCatalog {
         size: 412_736, label: "MZ MIX 25 解速（第三方上传）", thirdParty: true
     )
 
+    /// MZ MIX 25 可控速度显示 DIS（DIS[0xFE] 开关，实验版单点显示层补丁）。
+    static let mzmix25DisplayToggle = FirmwareAsset(
+        fileName: "MZMIX25_DIS_display_toggle_EXPERIMENTAL.bin",
+        sha256: "537a2a6bbc2e4d4533a2b5b6640835c207ee68d68b26577dab40ef9791ed9299",
+        plainSha256: "5b6c1e85c9dd9e3fa62a6b04041647a97bef56c7b120c668835970a60c8471f1",
+        size: 412_792, label: "MZ MIX 25 可控速度显示（实验）", thirdParty: false
+    )
+
+    /// MZ MIX 25 / 通用 TFT v607 平滑隐藏投屏卡（实验版，COMMON 通吃包）。
+    static let mixTftSmoothHide = FirmwareAsset(
+        fileName: "COMMON_v607_TFT_smooth_hide_cast_card_EXPERIMENTAL.bin",
+        sha256: "bbb9507f96449f05510f3d72e326e7d200f8897156859a4b67f5734024b84c56",
+        plainSha256: "05b9a12fdc3fa4e0c0b943a4897afa63cfebc3e7bbb443da94c2fee8c3bb8971",
+        size: 3_734_760, label: "TFT v607 平滑隐藏投屏卡（实验）", thirdParty: false
+    )
+
     // MARK: F2z 110 MAX（上游 2.7.0 / 2.7.1 新增）
 
     static let f2zStock = FirmwareAsset(
@@ -349,6 +365,7 @@ enum FirmwareCatalog {
     static func tft(for profile: FirmwareProfile) -> FirmwareAsset? {
         if profile == .f2z110 { return f2zTft }
         if profile == .mz3_30 || profile == .fz330 || profile == .mzmax2025 { return mz3TftStock }
+        if profile == .mzmix25 { return mixTftSmoothHide }
         return profile.isMzMix ? tftStock : nil
     }
 
@@ -358,7 +375,8 @@ enum FirmwareCatalog {
     }
 
     static func speedToggle(for profile: FirmwareProfile) -> FirmwareAsset? {
-        profile == .mz3_30 ? mz3SpeedToggle : nil
+        if profile == .mzmix25 { return mzmix25DisplayToggle }
+        return profile == .mz3_30 ? mz3SpeedToggle : nil
     }
 
     /// 只有 F2z 有救砖包：用 MZ2024 引导头包住 F2Z v865 载荷，

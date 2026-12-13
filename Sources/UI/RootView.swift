@@ -19,7 +19,7 @@ struct RootView: View {
                 } else if model.profile == .f2z110max {
                     tftUnavailableSection
                 }
-                if model.profile == .mz3_30 {
+                if model.profile == .mz3_30 || model.profile == .mzmix25 {
                     mz3Section
                 }
                 lightSection
@@ -461,7 +461,7 @@ struct RootView: View {
             Button {
                 model.requestWrite(.tftStock)
             } label: {
-                writeLabel("恢复 TFT 原厂",
+                writeLabel(model.profile == .mzmix25 ? "写入 TFT v607 平滑隐藏投屏卡" : "恢复 TFT 原厂",
                            FirmwareCatalog.tft(for: model.profile)?.fileName,
                            symbol: "rectangle.on.rectangle")
             }
@@ -773,21 +773,23 @@ struct RootView: View {
                 model.requestWrite(.mz3SpeedToggleFirmware)
             } label: {
                 writeLabel("写入可控速度显示固件",
-                           FirmwareCatalog.mz3SpeedToggle.fileName,
+                           (FirmwareCatalog.speedToggle(for: model.profile) ?? FirmwareCatalog.mz3SpeedToggle).fileName,
                            symbol: "arrow.down.doc")
             }
             .disabled(!canWrite)
 
-            Button {
-                model.requestWrite(.mz3TftEgg)
-            } label: {
-                writeLabel("写入 TFT 彩蛋版 v607",
-                           FirmwareCatalog.mz3TftEgg.fileName,
-                           symbol: "sparkles")
+            if model.profile == .mz3_30 {
+                Button {
+                    model.requestWrite(.mz3TftEgg)
+                } label: {
+                    writeLabel("写入 TFT 彩蛋版 v607",
+                               FirmwareCatalog.mz3TftEgg.fileName,
+                               symbol: "sparkles")
+                }
+                .disabled(!canWrite)
             }
-            .disabled(!canWrite)
         } header: {
-            Text("MZ3 速度显示 · 0xFE")
+            Text("速度显示 · 0xFE")
         } footer: {
             Text("先刷「可控速度显示固件」，再用开关切换。切换后回读校验，参数不一致会提示。")
         }

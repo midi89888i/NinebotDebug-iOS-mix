@@ -1114,10 +1114,10 @@ enum WriteKind {
             return Description(title: asset?.label ?? "时间电压固件",
                                message: "\(asset?.fileName ?? "")\n\nV1 使用原电压源 0xB1；V2 使用与保护板一致的 0x33。")
         case .mz3SpeedToggleFirmware:
-            let asset = FirmwareCatalog.mz3SpeedToggle
+            let asset = FirmwareCatalog.speedToggle(for: profile) ?? FirmwareCatalog.mz3SpeedToggle
             return Description(
                 title: asset.label,
-                message: "\(asset.fileName)\nsize \(asset.size)\n\n刷入后才能在「MZ3 速度显示」里切换开关。"
+                message: "\(asset.fileName)\nsize \(asset.size)\n\n刷入后才能在「速度显示」里切换开关。"
             )
         case .mz3TftEgg:
             let asset = FirmwareCatalog.mz3TftEgg
@@ -1165,7 +1165,8 @@ enum WriteKind {
             }
             return try FirmwareCatalog.load(asset)
         case .mz3SpeedToggleFirmware:
-            return try FirmwareCatalog.load(FirmwareCatalog.mz3SpeedToggle)
+            let asset = FirmwareCatalog.speedToggle(for: profile) ?? FirmwareCatalog.mz3SpeedToggle
+            return try FirmwareCatalog.load(asset)
         case .mz3TftEgg:
             return try FirmwareCatalog.load(FirmwareCatalog.mz3TftEgg)
         case .lightingFirmware:
